@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ПОЛЕ ЧУДЕС — Юбилейное игра</title>
+  <title>ПОЛЕ ЧУДЕС — Юбилейное шоу</title>
   <style>
     :root{
       --ink:#f7f9ff; --muted:#b9c6ff;
@@ -53,40 +53,58 @@
     .answer.wrong input{border-color:var(--bad)}
     .note{font-size:12px; color:var(--muted)}
 
-    /* Fullscreen video (mp4 + YouTube) */
+    /* Intro modal */
+    .intro{position:fixed; inset:0; display:grid; place-items:center; background:rgba(7,10,24,.88); z-index:1000}
+    .intro.hide{display:none}
+    .ibox{width:min(720px,92vw); background:linear-gradient(180deg, #12265c, #0d1b46); border:1px solid rgba(255,255,255,.12); border-radius:20px; box-shadow:0 28px 90px rgba(0,0,0,.55); padding:18px}
+    .ibox h3{margin:0; color:var(--gold); text-shadow:0 1px 0 #000}
+    .itype{margin-top:10px; background:#0f1538; border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:12px; min-height:120px; max-height:280px; overflow:auto; font-weight:700; line-height:1.35}
+    .icta{display:flex; gap:10px; margin-top:12px}
+
+    /* Q modal */
+    .modal{position:fixed; inset:0; background:rgba(5,10,25,.86); display:none; place-items:center; z-index:1500}
+    .modal.show{display:grid}
+    .modal-card{width:min(720px,92vw); border-radius:20px; padding:22px; color:var(--ink);
+      background:linear-gradient(180deg,#12265c,#0d1b46);
+      border:1px solid rgba(255,255,255,.12); box-shadow:0 28px 90px rgba(0,0,0,.55); text-align:center}
+    .modal-title{margin:0 0 8px; color:var(--gold); font-weight:900}
+    .modal-text{font-weight:800; margin:6px 0 14px}
+    .bigScore{font-weight:900; font-size:clamp(42px, 9vw, 120px); line-height:1; color:var(--gold);
+      text-shadow:0 2px 0 #000,0 10px 26px rgba(0,0,0,.35)}
+
+    .points{font-weight:900; color:var(--gold); text-shadow:0 0 12px rgba(255,220,115,.9)}
+    canvas.confetti{position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:2000}
+
+    /* Final gifts */
+    .final{position:fixed; inset:0; background:rgba(0,0,0,.86); display:none; place-items:center; z-index:2200}
+    .final.show{display:grid}
+    .final-card{width:min(980px,94vw); background:linear-gradient(180deg,#112552,#0d1c45); color:var(--ink);
+      border:1px solid rgba(255,255,255,.12); border-radius:20px; box-shadow:0 28px 90px rgba(0,0,0,.55); padding:18px}
+    .final-title{margin:0; color:var(--gold); font-weight:900}
+    .gift-grid{display:grid; gap:10px; margin-top:14px}
+    .gift-row{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:start; background:#0b1636; border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px}
+    .gift-row a{color:var(--gold); text-decoration:underline; cursor:pointer}
+    .final-bar{display:flex; gap:10px; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap}
+    .pill{background:#0e1a44; border:1px solid rgba(255,255,255,.15); border-radius:999px; padding:8px 12px; font-weight:800}
+    .warn{color:#ff7a7a}
+    .preview-toggle{margin-left:8px; font-size:12px; opacity:.9; cursor:pointer}
+    .gift-preview{display:none; margin-top:8px}
+    .gift-preview.show{display:block}
+    .gift-preview img{max-width:220px; height:auto; border-radius:10px; border:1px solid rgba(255,255,255,.15); box-shadow:0 8px 26px rgba(0,0,0,.35)}
+
+    /* Fullscreen video (mp4) */
     .vmodal{position:fixed; inset:0; background:rgba(0,0,0,.96); display:none; place-items:center; z-index:3000}
     .vmodal.show{display:grid}
     .vwrap{position:relative; width:min(1280px,96vw)}
     .vwrap video{width:100%; height:auto; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.6)}
-    .vwrap iframe{width:100%; aspect-ratio:16/9; border:0; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.6)}
     .vclose{position:absolute; top:-44px; right:0}
-
-    /* Finish notice (after gifts) */
-    .end{position:fixed; inset:0; display:none; place-items:center; background:rgba(3,6,18,.92); z-index:2600}
-    .end.show{display:grid}
-    .end-card{
-      width:min(760px,94vw); text-align:center; padding:28px; border-radius:24px;
-      background:
-        radial-gradient(800px 400px at 50% -10%, rgba(255,220,115,.35), transparent 60%),
-        linear-gradient(180deg,#1f2f6b,#0b173f);
-      border:1px solid rgba(255,255,255,.18);
-      box-shadow:0 40px 120px rgba(0,0,0,.6)
-    }
-    .end-title{margin:0 0 10px; font-size:clamp(28px,5vw,44px); color:var(--gold); font-weight:900}
-    .end-text{font-weight:800; color:var(--ink); opacity:.95; margin-bottom:16px}
-    .end-btn{font-size:20px; padding:16px 24px; border-radius:16px}
-
-    /* Gift image toggle */
-    .gthumb{display:none; margin-top:8px}
-    .gthumb img{max-width:220px; width:100%; border-radius:10px; border:1px solid rgba(255,255,255,.12); box-shadow:0 10px 30px rgba(0,0,0,.4)}
-    .gift-row .mini{font-size:12px; margin-left:8px; cursor:pointer; color:var(--gold); text-decoration:underline}
   </style>
 </head>
 <body>
-  <!-- Intro (оставляем структуру для совместимости, но текст печатается при клике) -->
-  <div id="intro" class="intro" style="display:none">
+  <!-- Intro -->
+  <div id="intro" class="intro">
     <div class="ibox">
-      <h3>🎙️ Приветствие</h3>
+      <h3>🎙️ Приветствие нашего уважаемого гостя</h3>
       <div id="introText" class="itype"></div>
       <div class="icta">
         <button id="introPlay" class="btn">▶️ Воспроизвести</button>
@@ -148,7 +166,7 @@
     </div>
   </div>
 
-  <!-- Fullscreen MP4 video (после супер-игры) -->
+  <!-- Fullscreen video (после супер-игры) -->
   <div id="videoModal" class="vmodal" aria-hidden="true">
     <div class="vwrap">
       <button id="videoClose" class="btn vclose">Закрыть ✖</button>
@@ -156,49 +174,9 @@
     </div>
   </div>
 
-  <!-- Fullscreen YouTube (финальное поздравление после подарков) -->
-  <div id="ytModal" class="vmodal" aria-hidden="true">
-    <div class="vwrap">
-      <button id="ytClose" class="btn vclose">Закрыть ✖</button>
-      <iframe id="ytFrame" title="Поздравление" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-    </div>
-  </div>
-
-  <!-- Gifts -->
-  <div id="finalModal" class="final" aria-hidden="true">
-    <div class="final-card">
-      <h3 class="final-title">🏆 Выбор подарков</h3>
-      <p id="finalIntro" class="sub"></p>
-      <div class="pill">Бюджет: <b id="budget"></b> очков • Выбрано: <b id="spent">0</b></div>
-
-      <div id="giftList" class="gift-grid"></div>
-
-      <div class="final-bar">
-        <div>
-          <div id="finalWarn" class="warn"></div>
-          <div id="notifyStatus" class="sub"></div>
-        </div>
-        <div style="display:flex; gap:8px">
-          <button id="clearGifts" class="btn btn-ghost">Сбросить выбор</button>
-          <button id="confirmGifts" class="btn">Подтвердить выбор</button>
-          <button id="closeFinal" class="btn btn-ghost">Закрыть</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bright finish notice -->
-  <div id="endModal" class="end" aria-hidden="true">
-    <div class="end-card">
-      <h3 class="end-title">🎁 Подарок от мамы и брата уже в пути!</h3>
-      <div class="end-text">Спасибо за игру! Остался последний штрих — финальное поздравление.</div>
-      <button id="endFinish" class="btn end-btn">Завершить игру</button>
-    </div>
-  </div>
-
   <script>
-    // ===== Intro (audio + typewriter) – оставлено как было
-    const introTextFixed = `Привет Настёна, Ваня и другие уважаемые гости. Ну вот и пришёл тот самый день, когда нужно сыграть в игру. Правила очень просты - налейте себе шампусика и получайте удовольствие родненькие вы мои`;
+    // ===== Intro (audio + typewriter)
+    const introTextFixed = `Привет! Сегодня у тебя праздник и мы играем в Поле Чудес. Наливай шампусик и получай удовольствие!`;
     const introAudio = new Audio('intro.mp3');
     const intro = document.getElementById('intro');
     const introPlay = document.getElementById('introPlay');
@@ -211,16 +189,12 @@
         const t=setInterval(()=>{ el.textContent += text[i++]||''; if(i>=text.length){ clearInterval(t); res(); } }, speed);
       });
     }
-    if(introPlay){
-      introPlay.addEventListener('click', async ()=>{
-        introPlay.disabled = true;
-        try{ await introAudio.play(); }catch(e){}
-        await typewrite(introTextFixed, introTextEl);
-      });
-    }
-    if(introClose){
-      introClose.addEventListener('click', ()=>{ intro.classList.add('hide'); try{ introAudio.pause(); }catch(e){} });
-    }
+    introPlay.addEventListener('click', async ()=>{
+      introPlay.disabled = true;
+      try{ await introAudio.play(); }catch(e){}
+      await typewrite(introTextFixed, introTextEl);
+    });
+    introClose.addEventListener('click', ()=>{ intro.classList.add('hide'); try{ introAudio.pause(); }catch(e){} });
 
     // ===== Sounds
     const spinSong = new Audio('song.mp3'); spinSong.loop = true; spinSong.preload = 'auto'; spinSong.volume = 0.3;
@@ -267,14 +241,14 @@
     window.addEventListener('resize', ()=> drawWheel(angle));
     drawWheel(angle);
 
-    // одинаковая «сила» + случайная длительность 8–15 сек
+    // одинаковая «сила», но длительность 8–15 сек
     function spin(){
       if(spinning) return;
       spinning = true;
       try{ spinSong.volume = 1.0; if (spinSong.paused) spinSong.play(); }catch(e){}
 
-      const DURATION = Math.floor(8000 + Math.random()*7000);
-      const TURNS    = 7;
+      const DURATION = Math.floor(8000 + Math.random()*7000); // 8–15с
+      const TURNS    = 7;                                     // фиксированная сила
 
       const startAngle = angle;
       const n = points.length; const arc = 2*Math.PI/n;
@@ -312,7 +286,8 @@
         superRoundActive = true;
         document.getElementById('rule').textContent = 'Отвечай на вопрос СУПЕР ИГРЫ!';
         document.getElementById('question').textContent = 'СУПЕР ИГРА — вопрос уже на экране.';
-        document.getElementById('length').textContent = 'Слово (фраза)';
+        const firstAns = getAcceptList(superQuestion.a)[0];
+        document.getElementById('length').textContent = `Слово из ${firstAns.length} букв`;
         const input = document.getElementById('answer'); input.value=''; input.focus();
         document.getElementById('answerBox').classList.remove('correct','wrong');
         return;
@@ -338,39 +313,35 @@
       box.prepend(d);
     }
 
-    // ===== Questions (обновлено: «анатомия» => ПОДВАЛ/ПАДВАЛ)
+    // ===== Вопросы
     const normalRounds = [
       { q: 'Чуть не сгорели мы в костре, вместо воды в нас коньячок, мы танцевали до утра, в сарае я улегся на бочок', a: ['КУПАЛА','КУПАЛО'] },
       { q: 'УуУуУу «Восьмиклассница». Где исполнялась эта композиция?', a: 'ЗЫБА' },
       { q: 'Они умели летать, самые богатые клали под жопу пластик, мы же как килька в банке лежали на клеёнке, итог был один — ИИИИууу и мокрая жопа', a: 'ГОРКА' },
       { q: 'Сейчас люди голосуют на честных выборах. Раньше же голоса можно было купить с помощью фотографий с сигмой. Кто этот добрый самаритянин?', a: 'КУКЛЮК' },
       { q: 'Стоило кому-то вынести его из столовой — сразу появлялось пять «друзей», которых до этого ты не знал.', a: ['БЕЛЯШ','БИЛЯШ'] },
-      { q: 'Это не урок анатомии, но там мы впервые изучали её на практике. Это не кукурузное поле, но там можно было спрятаться. Это не секция борьбы, но там часто оказывались в странных захватах. Это не допросная, но стоило включить фонарь — кто-то сразу признавался и начинал ссать.', a: ['ПОДВАЛ','ПАДВАЛ'] },
+      { q: 'Это не урок биологии, но там мы впервые изучали «анатомию» на практике. Это не кукурузное поле, но там можно было спрятаться. Это не секция борьбы, но там часто оказывались в странных захватах. Это не допросная, но стоило включить фонарь — кто-то сразу признавался и начинал ссать.', a: ['ПОДВАЛ','ПАДВАЛ'] },
       { q: 'Где можно было искупаться, выйти «свежим», а потом вонять болотом три дня подряд?', a: ['КАМЕНКА','ПРИЛЕПЫ'] }
     ];
 
-    // ===== SUPER GAME (обновлено)
-    const superQuestion = {
-      q: 'Предложение в осеннем лесу, от которого трудно отказаться',
-      a: [
-        'ПРИСОЕДИНЯЙСЯ',  // правильное
-        'ПРИСОЕДЕНЯЙСЯ',  // «присоеденяйся»
-        'ПРИСОЙДЕНЯЙСЯ'   // «присойденяйся»
-      ]
-    };
+    // Супер-вопрос (новый)
+    const superQuestion = { q: 'Предложение в осеннем лесу, от которого трудно отказаться', a: ['ПРИСОЕДИНЯЙСЯ','ПРИСОЕДЕНЯЙСЯ','ПРИСОЙДЕНЯЙСЯ'] };
 
     let round = 0; let score = 0;
     let currentSpinPoints = 0;
-    let superSpinPending = false;
-    let superRoundActive = false;
+    let superSpinPending = false;   // следующий спин — для супер-игры
+    let superRoundActive = false;   // сейчас идёт супер-вопрос
 
-    function normalizeRu(s){ return s.trim().toUpperCase().replace(/Ё/g,'Е'); }
-    function getAcceptList(a){ return Array.isArray(a) ? a.map(normalizeRu) : [normalizeRu(a)]; }
+    function normalizeRu(s){
+      return s.trim().toUpperCase().replace(/Ё/g,'Е');
+    }
+    function getAcceptList(a){ return Array.isArray(a) ? a.map(x=>normalizeRu(x)) : [normalizeRu(a)]; }
 
     function showQuestion(p=0){
       currentSpinPoints = p;
       const r = normalRounds[round];
       if(!r){
+        // Все обычные — просим крутить для супер-игры
         superSpinPending = true;
         document.getElementById('rule').textContent = 'Финал! Крути барабан для СУПЕР ИГРЫ.';
         document.getElementById('question').textContent = 'СУПЕР ИГРА появится после следующего барабана.';
@@ -399,6 +370,7 @@
           try{ (Math.random()<0.5 ? winSfx1 : winSfx2).play(); }catch(e){}
           superRoundActive = false;
           superSpinPending = false;
+          // пауза 3 секунды — затем видео и подарки
           setTimeout(()=> endGameWithVideo(), 3000);
         } else {
           box.classList.remove('correct'); box.classList.add('wrong');
@@ -460,7 +432,6 @@
       qModal.classList.remove('show'); qModal.setAttribute('aria-hidden','true');
       document.getElementById('finalModal').classList.remove('show'); document.getElementById('finalModal').setAttribute('aria-hidden','true');
       document.getElementById('videoModal').classList.remove('show'); document.getElementById('videoModal').setAttribute('aria-hidden','true');
-      document.getElementById('ytModal').classList.remove('show'); document.getElementById('ytModal').setAttribute('aria-hidden','true');
       drawWheel(0); document.getElementById('log').innerHTML='';
     });
 
@@ -490,7 +461,7 @@
       draw();
     }
 
-    // ===== Final video (после супер-игры)
+    // ===== Final video then gifts
     const videoModal = document.getElementById('videoModal');
     const finalVideo = document.getElementById('finalVideo');
     const videoClose = document.getElementById('videoClose');
@@ -500,7 +471,7 @@
         try{ spinSong.pause(); }catch(e){}
         videoModal.classList.add('show'); videoModal.setAttribute('aria-hidden','false');
         try{ finalVideo.currentTime = 0; finalVideo.play(); }catch(e){}
-      }, 0);
+      }, 0); // супер-игра уже дала 3с паузы
     }
     function closeVideoAndOpenGifts(){
       try{ finalVideo.pause(); }catch(e){}
@@ -509,28 +480,18 @@
     }
     videoClose.addEventListener('click', closeVideoAndOpenGifts);
 
-    // ===== YouTube final (после подарков)
-    const ytModal = document.getElementById('ytModal');
-    const ytFrame = document.getElementById('ytFrame');
-    const ytClose = document.getElementById('ytClose');
-
-    function openFinalCongratsVideo(){
-      try{ spinSong.pause(); }catch(e){}
-      ytFrame.src = 'https://www.youtube.com/embed/V41i42fp4dU?autoplay=1&rel=0&modestbranding=1';
-      ytModal.classList.add('show'); ytModal.setAttribute('aria-hidden','false');
-    }
-    ytClose.addEventListener('click', ()=>{
-      ytFrame.src = '';
-      ytModal.classList.remove('show'); ytModal.setAttribute('aria-hidden','true');
-    });
-
-    // ===== Gifts (обновлено список + превью)
+    // ===== Gifts (обновлённый список с превью)
     const giftsSource = [
-      {name:'Двухметровый мишка Тедди', tier:'2/4', img:'1.png'},
+      // 1 — медведь с картинкой
+      {name:'Двухметровый мишка Тедди', tier:'4/4', img:'1.png', desc:'Мягчайший гигант для объятий'},
+      // 2 — банька с картинкой
       {name:'Отдых в баньке «Избушка» для чиловой компании', tier:'2/4', img:'2.png'},
-      {name:'Абонемент на массаж (4 посещения) — проверенный кайф', tier:'2/4', img:'3.jpg'},
+      // 3 — массаж с картинкой
+      {name:'Абонемент на массаж (4 посещения) — проверенный кайфовый от классной девушки', tier:'2/4', img:'3.jpg'},
+      // 4 — полёт (ссылка)
       {name:'Полет на дельтаплане на двоих', tier:'4/4', link:'https://surprise.by/catalog/parnyy_polet_na_deltalete/'},
-      {name:'Рандомный денежный подарок (100–500 BYN) — для лудоманов', tier:'1/4'}
+      // 5 — деньги (рандом)
+      {name:'Рандомный денежный подарок (100–500 BYN) — для лудоманов', tier:'1/4', desc:'Сумма определяется случайно'}
     ];
 
     const finalModal = document.getElementById('finalModal');
@@ -559,13 +520,13 @@
       budgetEl.textContent = budget.toString();
       spentEl.textContent = '0';
       finalWarn.textContent = '';
-      document.getElementById('notifyStatus').textContent = '';
       finalIntro.textContent = `Итоговый счёт — ${finalScore} очков. Выбирай призы на эту сумму:`;
 
       pricedGifts = giftsSource.map(g=> ({...g, price: priceByTier(g.tier, budget)}));
 
       giftListEl.innerHTML = '';
       selection = {};
+
       pricedGifts.forEach((g,idx)=>{
         const row = document.createElement('div');
         row.className = 'gift-row';
@@ -577,21 +538,26 @@
 
         const text = document.createElement('div');
         const name = document.createElement('div');
-        const moreParts = [];
-        moreParts.push(`— <b>${g.price}</b> очков`);
-        if (g.link) moreParts.push(`— <a href="${g.link}" target="_blank" rel="noopener">ссылка</a>`);
-        if (g.img)  moreParts.push(`<span class="mini" data-toggle="${idx}">Показать фото</span>`);
-        name.innerHTML = `${g.name} ${moreParts.join(' ')}`;
 
-        const thumb = document.createElement('div');
-        thumb.className = 'gthumb';
-        if (g.img){
-          const im = document.createElement('img');
-          im.src = g.img; im.alt = g.name;
-          thumb.appendChild(im);
+        let more = '';
+        if (g.link) {
+          more = ` — <a href="${g.link}" target="_blank" rel="noopener">узнать подробнее</a>`;
+        } else if (g.desc) {
+          more = ` — <span class="sub">${g.desc}</span>`;
         }
+
+        const previewId = `prev_${idx}`;
+        const previewToggle = g.img ? `<span class="preview-toggle" data-prev="${previewId}">(показать фото)</span>` : '';
+        name.innerHTML = `${g.name} — <b>${g.price}</b> очков${more} ${previewToggle}`;
         text.appendChild(name);
-        if (g.img) text.appendChild(thumb);
+
+        if (g.img){
+          const prev = document.createElement('div');
+          prev.className = 'gift-preview';
+          prev.id = previewId;
+          prev.innerHTML = `<img src="${g.img}" alt="превью">`;
+          text.appendChild(prev);
+        }
 
         row.appendChild(label);
         row.appendChild(text);
@@ -600,8 +566,11 @@
         cb.addEventListener('change', onSelectChange);
 
         if (g.img){
-          name.querySelector('.mini').addEventListener('click', ()=>{
-            thumb.style.display = thumb.style.display==='block' ? 'none' : 'block';
+          name.querySelector('.preview-toggle').addEventListener('click', (e)=>{
+            const id = e.target.getAttribute('data-prev');
+            const box = document.getElementById(id);
+            const shown = box.classList.toggle('show');
+            e.target.textContent = shown ? '(скрыть фото)' : '(показать фото)';
           });
         }
       });
@@ -644,7 +613,6 @@
       recompute();
     }
 
-    // === Netlify Forms submission (hidden form below)
     function confirmGifts(){
       const chosen = Object.entries(selection)
         .filter(([,v])=>v)
@@ -653,55 +621,12 @@
 
       const names = chosen.map(c=>`${c.name} — ${c.price} очков`).join('\n');
       const spent = chosen.reduce((s,c)=>s + c.price, 0);
-
-      const ns = document.getElementById('notifyStatus');
-      ns.textContent = '⏳ Отправляю выбор...';
-
-      const form = document.forms['gift-submit'];
-      form.player_name.value = 'Гость';
-      form.score.value       = String(score);
-      form.spent.value       = String(spent);
-      form.chosen.value      = names.replace(/\n/g, ' | ');
-      form.timestamp.value   = new Date().toISOString();
-      form.ua.value          = navigator.userAgent;
-
-      const data = new FormData(form);
-      fetch("/", { method: "POST", body: data })
-        .then(()=>{
-          ns.textContent = '✅ Выбор отправлен (Netlify Forms).';
-          alert(`Выбрано:\n${names}\n\nСумма: ${spent} из ${budget}\n\nСпасибо!`);
-          closeGifts();
-          showFinishNotice();
-        })
-        .catch((err)=>{
-          console.error(err);
-          ns.textContent = '❌ Не удалось отправить на Netlify. Попробуйте ещё раз.';
-          alert('Не удалось отправить выбор. Попробуй ещё раз.');
-        });
+      alert(`Выбрано:\n${names}\n\nСумма: ${spent} из ${budget}\n\nСпасибо!`);
+      closeGifts();
     }
-
-    // ===== Finish notice + YouTube open
-    const endModal = document.getElementById('endModal');
-    const endFinish = document.getElementById('endFinish');
-    function showFinishNotice(){
-      endModal.classList.add('show'); endModal.setAttribute('aria-hidden','false');
-    }
-    endFinish.addEventListener('click', ()=>{
-      endModal.classList.remove('show'); endModal.setAttribute('aria-hidden','true');
-      openFinalCongratsVideo();
-    });
   </script>
-
-  <!-- Netlify capture form (hidden, must be in static HTML) -->
-  <form name="gift-submit" method="POST" data-netlify="true" netlify style="display:none">
-    <input type="hidden" name="form-name" value="gift-submit" />
-    <input type="text"   name="player_name" />
-    <input type="number" name="score" />
-    <input type="number" name="spent" />
-    <textarea name="chosen"></textarea>
-    <input type="text"   name="timestamp" />
-    <input type="text"   name="ua" />
-  </form>
 </body>
+</html>
+
 </html>
 
