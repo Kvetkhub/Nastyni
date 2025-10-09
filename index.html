@@ -1,4 +1,50 @@
-вцфвфцвфв
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ПОЛЕ ЧУДЕС — Юбилейное шоу</title>
+  <style>
+    :root{
+      --ink:#f7f9ff; --muted:#b9c6ff;
+      --gold:#ffdc73; --gold2:#ffcc33; --gold3:#b98a00; --blue:#0f1d47; --blue2:#0a1535; --card:#0b1f4a;
+      --good:#4ee6a3; --bad:#ff7a7a;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--ink); font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;
+      background:url('unnamed.jpg') repeat fixed center/220px #06122b;
+    }
+    .veil{min-height:100%; backdrop-filter: blur(1px); background:linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.75));}
+    .wrap{max-width:1180px; margin:0 auto; padding:24px}
+
+    .title{font-size:34px; font-weight:900; letter-spacing:2px; text-transform:uppercase; color:var(--gold);
+      text-shadow:0 2px 0 #000, 0 7px 18px rgba(0,0,0,.4)}
+    .sub{color:var(--muted); font-size:13px}
+
+    .grid{display:grid; grid-template-columns:1.2fr 0.9fr; gap:18px; margin-top:16px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.1); border-radius:20px; box-shadow:0 18px 60px rgba(0,0,0,.4)}
+    .pad{padding:18px}
+    .bar{display:flex; align-items:center; justify-content:space-between; gap:12px}
+    .gold{color:var(--gold)}
+    .btn{appearance:none; border:none; cursor:pointer; font-weight:900; letter-spacing:.3px; color:#1a1400; background:linear-gradient(180deg, var(--gold), var(--gold2)); border-radius:14px; padding:10px 14px; box-shadow:0 4px 0 var(--gold3), 0 10px 26px rgba(0,0,0,.3)}
+    .btn:active{transform:translateY(1px)}
+    .btn-ghost{background:linear-gradient(180deg,#142458,#0e1a44); color:var(--ink); border:1px solid rgba(255,255,255,.12)}
+
+    .wheel-wrap{position:relative; display:grid; place-items:center; padding:26px; border-radius:24px; background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.1)}
+    #wheel{width:100%; max-width:740px; aspect-ratio:1; background:#06112a; border-radius:50%; box-shadow:inset 0 0 50px rgba(0,0,0,.7)}
+    .pin{position:absolute; top:10px; left:50%; transform:translateX(-50%);
+         width:0; height:0; border-left:16px solid transparent; border-right:16px solid transparent;
+         border-bottom:26px solid var(--gold2); filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))}
+    .cap{position:absolute; width:150px; height:150px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff, #ffe9a3 40%, #ffcf4d 60%, #d2a500 100%); box-shadow: inset 0 0 30px rgba(0,0,0,.35), 0 6px 24px rgba(0,0,0,.5); display:grid; place-items:center}
+    .cap .btn{border-radius:50%; padding:18px 18px}
+
+    .panel{min-height:84px; display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .panel .rule{font-weight:800}
+    .log{margin-top:10px; height:110px; overflow:auto; padding:8px 12px; background:#0c1130; border-radius:12px; border:1px solid rgba(255,255,255,.08)}
+
+    .qbox{min-height:210px}
     .q{font-weight:800}
     .word-len{opacity:.8; font-size:13px}
     .answer{display:flex; gap:8px; margin-top:10px}
@@ -583,4 +629,3 @@
 </html>
 
 </html>
-
