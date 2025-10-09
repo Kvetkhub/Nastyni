@@ -53,41 +53,6 @@
     .answer.wrong input{border-color:var(--bad)}
     .note{font-size:12px; color:var(--muted)}
 
-    /* Intro modal */
-    .intro{position:fixed; inset:0; display:grid; place-items:center; background:rgba(7,10,24,.88); z-index:1000}
-    .intro.hide{display:none}
-    .ibox{width:min(720px,92vw); background:linear-gradient(180deg, #12265c, #0d1b46); border:1px solid rgba(255,255,255,.12); border-radius:20px; box-shadow:0 28px 90px rgba(0,0,0,.55); padding:18px}
-    .ibox h3{margin:0; color:var(--gold); text-shadow:0 1px 0 #000}
-    .itype{margin-top:10px; background:#0f1538; border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:12px; min-height:120px; max-height:280px; overflow:auto; font-weight:700; line-height:1.35}
-    .icta{display:flex; gap:10px; margin-top:12px}
-
-    /* Q modal */
-    .modal{position:fixed; inset:0; background:rgba(5,10,25,.86); display:none; place-items:center; z-index:1500}
-    .modal.show{display:grid}
-    .modal-card{width:min(720px,92vw); border-radius:20px; padding:22px; color:var(--ink);
-      background:linear-gradient(180deg,#12265c,#0d1b46);
-      border:1px solid rgba(255,255,255,.12); box-shadow:0 28px 90px rgba(0,0,0,.55); text-align:center}
-    .modal-title{margin:0 0 8px; color:var(--gold); font-weight:900}
-    .modal-text{font-weight:800; margin:6px 0 14px}
-    .bigScore{font-weight:900; font-size:clamp(42px, 9vw, 120px); line-height:1; color:var(--gold);
-      text-shadow:0 2px 0 #000,0 10px 26px rgba(0,0,0,.35)}
-
-    .points{font-weight:900; color:var(--gold); text-shadow:0 0 12px rgba(255,220,115,.9)}
-    canvas.confetti{position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:2000}
-
-    /* Final gifts */
-    .final{position:fixed; inset:0; background:rgba(0,0,0,.86); display:none; place-items:center; z-index:2200}
-    .final.show{display:grid}
-    .final-card{width:min(980px,94vw); background:linear-gradient(180deg,#112552,#0d1c45); color:var(--ink);
-      border:1px solid rgba(255,255,255,.12); border-radius:20px; box-shadow:0 28px 90px rgba(0,0,0,.55); padding:18px}
-    .final-title{margin:0; color:var(--gold); font-weight:900}
-    .gift-grid{display:grid; gap:10px; margin-top:14px}
-    .gift-row{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:center; background:#0b1636; border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px}
-    .gift-row a{color:var(--gold); text-decoration:underline; cursor:pointer}
-    .final-bar{display:flex; gap:10px; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap}
-    .pill{background:#0e1a44; border:1px solid rgba(255,255,255,.15); border-radius:999px; padding:8px 12px; font-weight:800}
-    .warn{color:#ff7a7a}
-
     /* Fullscreen video (mp4 + YouTube) */
     .vmodal{position:fixed; inset:0; background:rgba(0,0,0,.96); display:none; place-items:center; z-index:3000}
     .vmodal.show{display:grid}
@@ -110,13 +75,18 @@
     .end-title{margin:0 0 10px; font-size:clamp(28px,5vw,44px); color:var(--gold); font-weight:900}
     .end-text{font-weight:800; color:var(--ink); opacity:.95; margin-bottom:16px}
     .end-btn{font-size:20px; padding:16px 24px; border-radius:16px}
+
+    /* Gift image toggle */
+    .gthumb{display:none; margin-top:8px}
+    .gthumb img{max-width:220px; width:100%; border-radius:10px; border:1px solid rgba(255,255,255,.12); box-shadow:0 10px 30px rgba(0,0,0,.4)}
+    .gift-row .mini{font-size:12px; margin-left:8px; cursor:pointer; color:var(--gold); text-decoration:underline}
   </style>
 </head>
 <body>
-  <!-- Intro -->
-  <div id="intro" class="intro">
+  <!-- Intro (оставляем структуру для совместимости, но текст печатается при клике) -->
+  <div id="intro" class="intro" style="display:none">
     <div class="ibox">
-      <h3>🎙️ Приветствие нашего уважаемого гостя</h3>
+      <h3>🎙️ Приветствие</h3>
       <div id="introText" class="itype"></div>
       <div class="icta">
         <button id="introPlay" class="btn">▶️ Воспроизвести</button>
@@ -227,7 +197,7 @@
   </div>
 
   <script>
-    // ===== Intro (audio + typewriter)
+    // ===== Intro (audio + typewriter) – оставлено как было
     const introTextFixed = `Привет Настёна, Ваня и другие уважаемые гости. Ну вот и пришёл тот самый день, когда нужно сыграть в игру. Правила очень просты - налейте себе шампусика и получайте удовольствие родненькие вы мои`;
     const introAudio = new Audio('intro.mp3');
     const intro = document.getElementById('intro');
@@ -241,12 +211,16 @@
         const t=setInterval(()=>{ el.textContent += text[i++]||''; if(i>=text.length){ clearInterval(t); res(); } }, speed);
       });
     }
-    introPlay.addEventListener('click', async ()=>{
-      introPlay.disabled = true;
-      try{ await introAudio.play(); }catch(e){}
-      await typewrite(introTextFixed, introTextEl);
-    });
-    introClose.addEventListener('click', ()=>{ intro.classList.add('hide'); try{ introAudio.pause(); }catch(e){} });
+    if(introPlay){
+      introPlay.addEventListener('click', async ()=>{
+        introPlay.disabled = true;
+        try{ await introAudio.play(); }catch(e){}
+        await typewrite(introTextFixed, introTextEl);
+      });
+    }
+    if(introClose){
+      introClose.addEventListener('click', ()=>{ intro.classList.add('hide'); try{ introAudio.pause(); }catch(e){} });
+    }
 
     // ===== Sounds
     const spinSong = new Audio('song.mp3'); spinSong.loop = true; spinSong.preload = 'auto'; spinSong.volume = 0.3;
@@ -293,14 +267,14 @@
     window.addEventListener('resize', ()=> drawWheel(angle));
     drawWheel(angle);
 
-    // ==== spin(): одинаковая «сила» + случайная длительность 8–15 сек
+    // одинаковая «сила» + случайная длительность 8–15 сек
     function spin(){
       if(spinning) return;
       spinning = true;
       try{ spinSong.volume = 1.0; if (spinSong.paused) spinSong.play(); }catch(e){}
 
-      const DURATION = Math.floor(8000 + Math.random()*7000); // 8–15 сек
-      const TURNS    = 7;                                     // фиксированная «сила»
+      const DURATION = Math.floor(8000 + Math.random()*7000);
+      const TURNS    = 7;
 
       const startAngle = angle;
       const n = points.length; const arc = 2*Math.PI/n;
@@ -330,14 +304,15 @@
       log(`🎯 Выпало: <b>${p}</b> очков`);
 
       if(superSpinPending){
+        // СУПЕР-ИГРА
         document.getElementById('qTitle').textContent = 'СУПЕР ИГРА';
         document.getElementById('qScore').textContent = '';
-        document.getElementById('qText').innerHTML = 'Очки удваиваются!<br>Вопрос: «Белорусский дипломатический подарок, который всегда принимают без визы. Что это?»';
+        document.getElementById('qText').innerHTML = 'Очки удваиваются!<br>Вопрос: «Предложение в осеннем лесу, от которого трудно отказаться»';
         qModal.classList.add('show'); qModal.setAttribute('aria-hidden','false');
         superRoundActive = true;
         document.getElementById('rule').textContent = 'Отвечай на вопрос СУПЕР ИГРЫ!';
         document.getElementById('question').textContent = 'СУПЕР ИГРА — вопрос уже на экране.';
-        document.getElementById('length').textContent = 'Слово из 6 букв';
+        document.getElementById('length').textContent = 'Слово (фраза)';
         const input = document.getElementById('answer'); input.value=''; input.focus();
         document.getElementById('answerBox').classList.remove('correct','wrong');
         return;
@@ -363,17 +338,26 @@
       box.prepend(d);
     }
 
-    // ===== Questions (обновлено)
+    // ===== Questions (обновлено: «анатомия» => ПОДВАЛ/ПАДВАЛ)
     const normalRounds = [
       { q: 'Чуть не сгорели мы в костре, вместо воды в нас коньячок, мы танцевали до утра, в сарае я улегся на бочок', a: ['КУПАЛА','КУПАЛО'] },
       { q: 'УуУуУу «Восьмиклассница». Где исполнялась эта композиция?', a: 'ЗЫБА' },
       { q: 'Они умели летать, самые богатые клали под жопу пластик, мы же как килька в банке лежали на клеёнке, итог был один — ИИИИууу и мокрая жопа', a: 'ГОРКА' },
       { q: 'Сейчас люди голосуют на честных выборах. Раньше же голоса можно было купить с помощью фотографий с сигмой. Кто этот добрый самаритянин?', a: 'КУКЛЮК' },
       { q: 'Стоило кому-то вынести его из столовой — сразу появлялось пять «друзей», которых до этого ты не знал.', a: ['БЕЛЯШ','БИЛЯШ'] },
-      { q: 'Это не урок биологии, но там мы впервые изучали «анатомию» на практике. Это не кукурузное поле, но там можно было спрятаться. Это не секция борьбы, но там часто оказывались в странных захватах. Это не допросная, но стоило включить фонарь — кто-то сразу признавался и начинал ссать.', a: 'САРАЙ' },
+      { q: 'Это не урок анатомии, но там мы впервые изучали её на практике. Это не кукурузное поле, но там можно было спрятаться. Это не секция борьбы, но там часто оказывались в странных захватах. Это не допросная, но стоило включить фонарь — кто-то сразу признавался и начинал ссать.', a: ['ПОДВАЛ','ПАДВАЛ'] },
       { q: 'Где можно было искупаться, выйти «свежим», а потом вонять болотом три дня подряд?', a: ['КАМЕНКА','ПРИЛЕПЫ'] }
     ];
-    const superQuestion = { q: 'Белорусский дипломатический подарок, который всегда принимают без визы. Что это?', a: ['БУЛЬБА'] };
+
+    // ===== SUPER GAME (обновлено)
+    const superQuestion = {
+      q: 'Предложение в осеннем лесу, от которого трудно отказаться',
+      a: [
+        'ПРИСОЕДИНЯЙСЯ',  // правильное
+        'ПРИСОЕДЕНЯЙСЯ',  // «присоеденяйся»
+        'ПРИСОЙДЕНЯЙСЯ'   // «присойденяйся»
+      ]
+    };
 
     let round = 0; let score = 0;
     let currentSpinPoints = 0;
@@ -540,21 +524,13 @@
       ytModal.classList.remove('show'); ytModal.setAttribute('aria-hidden','true');
     });
 
-    // ===== Gifts
+    // ===== Gifts (обновлено список + превью)
     const giftsSource = [
-      {name:'Горный велосипед', tier:'4/4', desc:'Согласовывается индивидуально'},
-      {name:'Прыжок с парашютом в любой точке мира', tier:'4/4', desc:'Купон без ограничения по времени'},
-      {name:'Вайбовая колонка Marshall', tier:'4/4', link:'https://catalog.onliner.by/wspeaker/marshall/acton2bl1'},
-      {name:'E-book Amazon последняя версия', tier:'4/4', link:'https://kindle.by/devices/amazon-kindle-paperwhite-6-12-generation-16gb-black'},
-      {name:'Алисина колонка (AI edition)', tier:'2/4', link:'https://catalog.onliner.by/wspeaker/yandex/yanstmidiblk'},
-      {name:'Премиум наушники Realme', tier:'2/4', link:'https://market.yandex.ru/card/naushniki-besprovodnyye-realme-buds-air7air7-pro-bluetooth-c-shumopodavleniyem/4598149761'},
-      {name:'Скидка 30% на авиабилет', tier:'2/4', desc:'Придёт в виде USDT'},
-      {name:'Отдых в баньке «Избушка»', tier:'2/4', link:'https://www.saunaminska.by/izbushka.htm'},
-      {name:'Поездка в нацпарк Нарочаны', tier:'2/4', desc:'Организуем!'},
-      {name:'Очки с камерой 4K Indigo', tier:'2/4', link:'https://catalog.onliner.by/actioncamera/xtry/xtg113fhdindigop'},
-      {name:'Аэрогриль BR2039', tier:'1/4', link:'https://brayer.ru/catalog/aerogrili/aerogril-brayer-br2039/'},
-      {name:'Электрическая щётка Oclean', tier:'1/4', link:'https://catalog.onliner.by/toothbrush/oclean/oclexproelitegre'},
-      {name:'Кольцо для сна Mijia', tier:'1/4', link:'https://market.yandex.ru/card/xiaomi-smart-ring-bluetooth-black-size-11/4589470934'}
+      {name:'Двухметровый мишка Тедди', tier:'2/4', img:'1.png'},
+      {name:'Отдых в баньке «Избушка» для чиловой компании', tier:'2/4', img:'2.png'},
+      {name:'Абонемент на массаж (4 посещения) — проверенный кайф', tier:'2/4', img:'3.jpg'},
+      {name:'Полет на дельтаплане на двоих', tier:'4/4', link:'https://surprise.by/catalog/parnyy_polet_na_deltalete/'},
+      {name:'Рандомный денежный подарок (100–500 BYN) — для лудоманов', tier:'1/4'}
     ];
 
     const finalModal = document.getElementById('finalModal');
@@ -601,16 +577,33 @@
 
         const text = document.createElement('div');
         const name = document.createElement('div');
-        const more = g.link ? ` — <a href="${g.link}" target="_blank" rel="noopener">узнать подробнее</a>`
-                            : (g.desc ? ` — <span class="sub">${g.desc}</span>` : '');
-        name.innerHTML = `${g.name} — <b>${g.price}</b> очков${more}`;
+        const moreParts = [];
+        moreParts.push(`— <b>${g.price}</b> очков`);
+        if (g.link) moreParts.push(`— <a href="${g.link}" target="_blank" rel="noopener">ссылка</a>`);
+        if (g.img)  moreParts.push(`<span class="mini" data-toggle="${idx}">Показать фото</span>`);
+        name.innerHTML = `${g.name} ${moreParts.join(' ')}`;
+
+        const thumb = document.createElement('div');
+        thumb.className = 'gthumb';
+        if (g.img){
+          const im = document.createElement('img');
+          im.src = g.img; im.alt = g.name;
+          thumb.appendChild(im);
+        }
         text.appendChild(name);
+        if (g.img) text.appendChild(thumb);
 
         row.appendChild(label);
         row.appendChild(text);
         giftListEl.appendChild(row);
 
         cb.addEventListener('change', onSelectChange);
+
+        if (g.img){
+          name.querySelector('.mini').addEventListener('click', ()=>{
+            thumb.style.display = thumb.style.display==='block' ? 'none' : 'block';
+          });
+        }
       });
 
       btnConfirm.onclick = confirmGifts;
