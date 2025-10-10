@@ -14,8 +14,13 @@
     html,body{height:100%}
     body{
       margin:0; color:var(--ink); font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;
+      background:#06122b; /* ★ MOD: фон по умолчанию без плитки */
+    }
+    /* ★ MOD: плиточный фон включаем ТОЛЬКО после закрытия интро */
+    body.wheel-mode{
       background:url('unnamed.jpg') repeat fixed center/220px #06122b;
     }
+
     .veil{min-height:100%; backdrop-filter: blur(1px); background:linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.75));}
     .wrap{max-width:1180px; margin:0 auto; padding:24px}
 
@@ -240,18 +245,52 @@
         const t=setInterval(()=>{ el.textContent += text[i++]||''; if(i>=text.length){ clearInterval(t); res(); } }, speed);
       });
     }
+
+    /* ★ MOD: разблокировка аудио для мобильных */
+    function unlockAllAudioOnce(){
+      if (unlockAllAudioOnce._done) return;
+      unlockAllAudioOnce._done = true;
+      const arr = [introAudio, spinSong, wrongSfx, winSfx1, winSfx2, hintSfx];
+      arr.forEach(a=>{
+        if(!a) return;
+        try{
+          a.muted = true;
+          a.play().then(()=>{ a.pause(); a.currentTime=0; a.muted=false; }).catch(()=>{});
+        }catch(_){}
+      });
+    }
+
     introPlay.addEventListener('click', async ()=>{
+      unlockAllAudioOnce(); /* ★ MOD */
       introPlay.disabled = true;
       try{ await introAudio.play(); }catch(e){}
       await typewrite(introTextFixed, introTextEl);
     });
-    introClose.addEventListener('click', ()=>{ intro.classList.add('hide'); try{ introAudio.pause(); }catch(e){} });
+
+    introClose.addEventListener('click', ()=>{
+      intro.classList.add('hide'); try{ introAudio.pause(); }catch(e){}
+      document.body.classList.add('wheel-mode'); /* ★ MOD: включаем плиточный фон */
+      unlockAllAudioOnce(); /* ★ MOD */
+    });
 
     // ===== Sounds
     const spinSong = new Audio('song.mp3'); spinSong.loop = true; spinSong.preload = 'auto'; spinSong.volume = 0.3;
     const wrongSfx = new Audio('pole_letter_wrong.mp3');
-    const winSfx1  = new Audio('zrejdbxx.mp3');
-    const winSfx2  = new Audio('pole_word_1996.mp3');
+    const winSfx1  = new Audio('zrejdbxx.mp3');        // ★ MOD: теперь ИСКЛЮЧИТЕЛЬНО супер-игра (верный)
+    const winSfx2  = new Audio('pole_word_1996.mp3');  // ★ MOD: верный ответ (обычные раунды)
+    const hintSfx  = new Audio('spin_hint.mp3');       // ★ MOD: подсказка после отгадывания слова
+
+    /* ★ MOD: таймер подсказки после верного слова */
+    let hintTimeoutId = null;
+    function scheduleHintAfterWord(delay=1000){
+      clearHint();
+      hintTimeoutId = setTimeout(()=>{
+        try{ hintSfx.currentTime = 0; hintSfx.play(); }catch(e){}
+      }, delay);
+    }
+    function clearHint(){
+      if(hintTimeoutId){ clearTimeout(hintTimeoutId); hintTimeoutId = null; }
+    }
 
     // ===== Wheel
     const points = [100,200,300,400,500,600,700,800,900,1000];
@@ -296,6 +335,7 @@
     function spin(){
       if(spinning) return;
       spinning = true;
+      unlockAllAudioOnce(); /* ★ MOD */
       try{ spinSong.volume = 1.0; if (spinSong.paused) spinSong.play(); }catch(e){}
 
       const DURATION = Math.floor(8000 + Math.random()*7000); // 8–15 сек
@@ -340,6 +380,7 @@
         document.getElementById('length').textContent = 'Фраза';
         const input = document.getElementById('answer'); input.value=''; input.focus();
         document.getElementById('answerBox').classList.remove('correct','wrong');
+        clearHint(); /* ★ MOD: никакой подсказки рядом */
         return;
       }
 
@@ -363,7 +404,7 @@
       box.prepend(d);
     }
 
-    // ===== Questions (правка беляша и подвал/падвал уже была ранее)
+    // ===== Questions (оставлено как было)
     const normalRounds = [
       { q: 'Чуть не сгорели мы в костре, вместо воды в нас коньячок, мы танцевали до утра, в сарае я улегся на бочок', a: ['КУПАЛА','КУПАЛО'] },
       { q: 'УуУуУу «Восьмиклассница». Где исполнялась эта композиция?', a: 'ЗЫБА' },
@@ -374,7 +415,6 @@
       { q: 'Где можно было искупаться, выйти «свежим», а потом вонять болотом три дня подряд?', a: ['КАМЕНКА','ПРИЛЕПЫ'] }
     ];
 
-    // ===== Super question — «Присоединяйся» с допустимыми оговорками
     const superQuestion = {
       q: 'Предложение в осеннем лесу, от которого трудно отказаться',
       a: ['ПРИСОЕДИНЯЙСЯ','ПРИСОЕДЕНЯЙСЯ','ПРИСОЙДЕНЯЙСЯ']
@@ -396,6 +436,7 @@
         document.getElementById('rule').textContent = 'Финал! Крути барабан для СУПЕР ИГРЫ.';
         document.getElementById('question').textContent = 'СУПЕР ИГРА появится после следующего барабана.';
         document.getElementById('length').textContent  = '';
+        clearHint(); /* ★ MOD */
         return;
       }
       document.getElementById('question').textContent = `Вопрос: ${r.q}`;
@@ -403,6 +444,7 @@
       document.getElementById('length').textContent  = `Слово из ${normalizeRu(firstAns).length} букв`;
       const input = document.getElementById('answer'); input.value=''; input.focus();
       document.getElementById('answerBox').classList.remove('correct','wrong');
+      clearHint(); /* ★ MOD: сбросить возможный таймер подсказки */
     }
 
     function checkAnswer(){
@@ -417,7 +459,8 @@
           score = score * 2;
           document.getElementById('score').textContent = score;
           launchConfetti();
-          try{ (Math.random()<0.5 ? winSfx1 : winSfx2).play(); }catch(e){}
+          try{ winSfx1.currentTime=0; winSfx1.play(); }catch(e){} /* ★ MOD: только zrejdbxx.mp3 */
+          clearHint(); /* ★ MOD: после супер-выигрыша подсказка не играет */
           superRoundActive = false;
           superSpinPending = false;
           setTimeout(()=> endGameWithVideo(), 3000);
@@ -437,7 +480,11 @@
         if(!isNaN(currentSpinPoints)){ score += currentSpinPoints; document.getElementById('score').textContent = score; }
         log('✅ Совершенно верно!');
         launchConfetti();
-        try{ (Math.random()<0.5 ? winSfx1 : winSfx2).play(); }catch(e){}
+
+        /* ★ MOD: верный ответ (обычные раунды) — pole_word_1996.mp3 */
+        try{ winSfx2.currentTime=0; winSfx2.play(); }catch(e){}
+        /* ★ MOD: через 1 секунду — подсказка */
+        scheduleHintAfterWord(1000);
 
         round++;
         setTimeout(()=>{
@@ -456,6 +503,7 @@
         box.classList.remove('correct'); box.classList.add('wrong');
         log('❌ Неверно, попробуй ещё раз.');
         try{ wrongSfx.currentTime=0; wrongSfx.play(); }catch(e){}
+        clearHint(); /* ★ MOD: если неверно — подсказку не планируем */
       }
     }
     document.getElementById('submit').addEventListener('click', checkAnswer);
@@ -474,6 +522,7 @@
       spinSong.currentTime=0; spinSong.volume=0.3;
       score=0; round=0; angle=0;
       superSpinPending=false; superRoundActive=false; currentSpinPoints=0;
+      clearHint(); /* ★ MOD */
       document.getElementById('score').textContent='0';
       document.getElementById('rule').textContent='Правила: нажми «Крутить», дождись очков и отвечай на вопрос.';
       document.getElementById('question').textContent='Вопрос появится после барабана.';
@@ -539,7 +588,7 @@
       ytModal.classList.remove('show'); ytModal.setAttribute('aria-hidden','true');
     });
 
-    // ===== Gifts (цены = 100% бюджета, список обновлён)
+    // ===== Gifts (оставлено)
     const giftsSource = [
       { name:'Двухметровый мишка Тедди', tier:'4/4' },
       { name:'Отдых в баньке «Избушка» для чиловой компании', tier:'2/4' },
@@ -724,5 +773,4 @@
   </form>
 </body>
 </html>
-
 
