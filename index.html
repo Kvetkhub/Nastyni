@@ -110,6 +110,12 @@
     .end-title{margin:0 0 10px; font-size:clamp(28px,5vw,44px); color:var(--gold); font-weight:900}
     .end-text{font-weight:800; color:var(--ink); opacity:.95; margin-bottom:16px}
     .end-btn{font-size:20px; padding:16px 24px; border-radius:16px}
+
+    /* Inline preview in gifts */
+    .thumb-wrap{display:none; margin-top:8px}
+    .thumb-wrap.show{display:block}
+    .thumb-wrap img{max-width:280px; width:100%; height:auto; border-radius:12px; border:1px solid rgba(255,255,255,.12)}
+    .thumb-toggle{cursor:pointer; margin-left:8px; font-size:12px; color:var(--gold); text-decoration:underline}
   </style>
 </head>
 <body>
@@ -330,14 +336,15 @@
       log(`🎯 Выпало: <b>${p}</b> очков`);
 
       if(superSpinPending){
+        // СУПЕР-ИГРА — новый текст
         document.getElementById('qTitle').textContent = 'СУПЕР ИГРА';
         document.getElementById('qScore').textContent = '';
-        document.getElementById('qText').innerHTML = 'Очки удваиваются!<br>Вопрос: «Белорусский дипломатический подарок, который всегда принимают без визы. Что это?»';
+        document.getElementById('qText').innerHTML = 'Очки удваиваются!<br>Вопрос: «Предложение в осеннем лесу, от которого трудно отказаться»';
         qModal.classList.add('show'); qModal.setAttribute('aria-hidden','false');
         superRoundActive = true;
         document.getElementById('rule').textContent = 'Отвечай на вопрос СУПЕР ИГРЫ!';
         document.getElementById('question').textContent = 'СУПЕР ИГРА — вопрос уже на экране.';
-        document.getElementById('length').textContent = 'Слово из 6 букв';
+        document.getElementById('length').textContent = 'Слово (или фраза)';
         const input = document.getElementById('answer'); input.value=''; input.focus();
         document.getElementById('answerBox').classList.remove('correct','wrong');
         return;
@@ -363,7 +370,7 @@
       box.prepend(d);
     }
 
-    // ===== Questions (обновлено)
+    // ===== Questions (включая правку «подвал/падвал»)
     const normalRounds = [
       { q: 'Чуть не сгорели мы в костре, вместо воды в нас коньячок, мы танцевали до утра, в сарае я улегся на бочок', a: ['КУПАЛА','КУПАЛО'] },
       { q: 'УуУуУу «Восьмиклассница». Где исполнялась эта композиция?', a: 'ЗЫБА' },
@@ -373,7 +380,12 @@
       { q: 'Это не урок биологии, но там мы впервые изучали «анатомию» на практике. Это не кукурузное поле, но там можно было спрятаться. Это не секция борьбы, но там часто оказывались в странных захватах. Это не допросная, но стоило включить фонарь — кто-то сразу признавался и начинал ссать.', a: ['ПОДВАЛ','ПАДВАЛ'] },
       { q: 'Где можно было искупаться, выйти «свежим», а потом вонять болотом три дня подряд?', a: ['КАМЕНКА','ПРИЛЕПЫ'] }
     ];
-    const superQuestion = { q: 'Белорусский дипломатический подарок, который всегда принимают без визы. Что это?', a: ['БУЛЬБА'] };
+
+    // ===== NEW super question
+    const superQuestion = {
+      q: 'Предложение в осеннем лесу, от которого трудно отказаться',
+      a: ['ПРИСОЕДИНЯЙСЯ','ПРИСОЕДЕНЯЙСЯ','ПРИСОЙДЕНЯЙСЯ'] // допущены оговорки пользователя
+    };
 
     let round = 0; let score = 0;
     let currentSpinPoints = 0;
@@ -507,7 +519,6 @@
     }
 
     // ===== Final video (после супер-игры)
-    // (функция вызова видео оставлена — её переопределит страхующий блок ниже)
     function endGameWithVideo(){
       try{ spinSong.pause(); }catch(e){}
       const videoModal = document.getElementById('videoModal');
@@ -536,21 +547,13 @@
       ytModal.classList.remove('show'); ytModal.setAttribute('aria-hidden','true');
     });
 
-    // ===== Gifts
+    // ===== Gifts (НОВЫЙ список с превью-картинками)
     const giftsSource = [
-      {name:'Горный велосипед', tier:'4/4', desc:'Согласовывается индивидуально'},
-      {name:'Прыжок с парашютом в любой точке мира', tier:'4/4', desc:'Купон без ограничения по времени'},
-      {name:'Вайбовая колонка Marshall', tier:'4/4', link:'https://catalog.onliner.by/wspeaker/marshall/acton2bl1'},
-      {name:'E-book Amazon последняя версия', tier:'4/4', link:'https://kindle.by/devices/amazon-kindle-paperwhite-6-12-generation-16gb-black'},
-      {name:'Алисина колонка (AI edition)', tier:'2/4', link:'https://catalog.onliner.by/wspeaker/yandex/yanstmidiblk'},
-      {name:'Премиум наушники Realme', tier:'2/4', link:'https://market.yandex.ru/card/naushniki-besprovodnyye-realme-buds-air7air7-pro-bluetooth-c-shumopodavleniyem/4598149761'},
-      {name:'Скидка 30% на авиабилет', tier:'2/4', desc:'Придёт в виде USDT'},
-      {name:'Отдых в баньке «Избушка»', tier:'2/4', link:'https://www.saunaminska.by/izbushka.htm'},
-      {name:'Поездка в нацпарк Нарочаны', tier:'2/4', desc:'Организуем!'},
-      {name:'Очки с камерой 4K Indigo', tier:'2/4', link:'https://catalog.onliner.by/actioncamera/xtry/xtg113fhdindigop'},
-      {name:'Аэрогриль BR2039', tier:'1/4', link:'https://brayer.ru/catalog/aerogrili/aerogril-brayer-br2039/'},
-      {name:'Электрическая щётка Oclean', tier:'1/4', link:'https://catalog.onliner.by/toothbrush/oclean/oclexproelitegre'},
-      {name:'Кольцо для сна Mijia', tier:'1/4', link:'https://market.yandex.ru/card/xiaomi-smart-ring-bluetooth-black-size-11/4589470934'}
+      { name:'Двухметровый мишка Тедди', tier:'4/4', img:'1.png' },
+      { name:'Отдых в баньке «Избушка» для чиловой компании', tier:'2/4', img:'2.png' },
+      { name:'Абонемент на массаж (4 посещения) — проверенный кайф', tier:'2/4', img:'3.jpg' },
+      { name:'Полет на дельтаплане на двоих', tier:'4/4', link:'https://surprise.by/catalog/parnyy_polet_na_deltalete/' },
+      { name:'Рандомный денежный подарок (100–500 р) — для лудоманов', tier:'1/4' }
     ];
 
     const finalModal = document.getElementById('finalModal');
@@ -567,7 +570,6 @@
 
     function roundTo100(x){ return Math.max(100, Math.round(x/100)*100); }
     function randRange(min,max){ return Math.random()*(max-min)+min; }
-
     function priceByTier(tier, total){
       if(tier==='4/4') return roundTo100(randRange(total*0.90, total*1.00));
       if(tier==='2/4') return roundTo100(randRange(total*0.40, total*0.48));
@@ -597,17 +599,27 @@
 
         const text = document.createElement('div');
         const name = document.createElement('div');
-        const more = g.link ? ` — <a href="${g.link}" target="_blank" rel="noopener">узнать подробнее</a>`
-                            : (g.desc ? ` — <span class="sub">${g.desc}</span>` : '');
-        name.innerHTML = `${g.name} — <b>${g.price}</b> очков${more}`;
+
+        let extras = '';
+        if (g.link){
+          extras = ` — <a href="${g.link}" target="_blank" rel="noopener">ссылка</a>`;
+        } else if (g.img){
+          extras = ` <span class="thumb-toggle" data-idx="${idx}">показать фото</span>
+                     <div class="thumb-wrap" id="thumb-${idx}">
+                       <img src="${g.img}" alt="${g.name}">
+                     </div>`;
+        }
+
+        name.innerHTML = `${g.name} — <b>${g.price}</b> очков${extras}`;
         text.appendChild(name);
 
         row.appendChild(label);
         row.appendChild(text);
         giftListEl.appendChild(row);
-
-        cb.addEventListener('change', onSelectChange);
       });
+
+      // навесим один делегирующий обработчик на «показать фото»
+      giftListEl.addEventListener('click', onThumbToggle);
 
       btnConfirm.onclick = confirmGifts;
       btnClear.onclick = clearSelection;
@@ -616,9 +628,21 @@
       finalModal.classList.add('show'); finalModal.setAttribute('aria-hidden','false');
     }
 
+    function onThumbToggle(e){
+      const t = e.target;
+      if(!t.classList.contains('thumb-toggle')) return;
+      const idx = t.getAttribute('data-idx');
+      const wrap = document.getElementById(`thumb-${idx}`);
+      if(!wrap) return;
+      wrap.classList.toggle('show');
+      t.textContent = wrap.classList.contains('show') ? 'скрыть фото' : 'показать фото';
+    }
+
     function closeGifts(){
       finalModal.classList.remove('show');
       finalModal.setAttribute('aria-hidden','true');
+      // очистим обработчик превью (на всякий)
+      giftListEl.removeEventListener('click', onThumbToggle);
     }
 
     function onSelectChange(e){
@@ -629,6 +653,12 @@
 
     function recompute(){
       let spent = 0;
+      // собрать чекбоксы напрямую (после рендера)
+      selection = {};
+      giftListEl.querySelectorAll('input[type="checkbox"]').forEach((cb,i)=>{
+        if(cb.checked) selection[i]=true;
+      });
+
       Object.entries(selection).forEach(([k,v])=>{
         if(!v) return;
         spent += pricedGifts[parseInt(k,10)].price;
@@ -647,11 +677,14 @@
       recompute();
     }
 
+    giftListEl.addEventListener('change', onSelectChange);
+
     // === Netlify Forms submission (hidden form below)
     function confirmGifts(){
-      const chosen = Object.entries(selection)
-        .filter(([,v])=>v)
-        .map(([k])=> pricedGifts[parseInt(k,10)]);
+      const chosen = [];
+      giftListEl.querySelectorAll('input[type="checkbox"]').forEach((cb,i)=>{
+        if(cb.checked) chosen.push(pricedGifts[i]);
+      });
       if (chosen.length === 0) { alert('Сначала выбери хотя бы один приз.'); return; }
 
       const names = chosen.map(c=>`${c.name} — ${c.price} очков`).join('\n');
@@ -731,7 +764,7 @@
       });
     }
 
-    // Переопределяем вызов открытия видео (если где-то ещё зовётся)
+    // Переопределяем вызов открытия видео
     window.endGameWithVideo = function(){
       try { spinSong && spinSong.pause(); } catch(e){}
       if (videoModal){
@@ -743,7 +776,7 @@
           finalVideo.currentTime = 0;
           const p = finalVideo.play();
           if (p && typeof p.catch === 'function'){
-            p.catch(()=>{ /* Автоплей может быть заблокирован — оставим кнопки */ });
+            p.catch(()=>{ /* если заблокирован автоплей */ });
           }
         } catch(e){}
       }
@@ -762,7 +795,4 @@
     <input type="text"   name="ua" />
   </form>
 </body>
-</html>
-
-
 </html>
