@@ -88,11 +88,10 @@
     .pill{background:#0e1a44; border:1px solid rgba(255,255,255,.15); border-radius:999px; padding:8px 12px; font-weight:800}
     .warn{color:#ff7a7a}
 
-    /* Fullscreen video (mp4 + YouTube) */
+    /* Fullscreen video (YouTube both stages) */
     .vmodal{position:fixed; inset:0; background:rgba(0,0,0,.96); display:none; place-items:center; z-index:3000}
     .vmodal.show{display:grid}
     .vwrap{position:relative; width:min(1280px,96vw)}
-    .vwrap video{width:100%; height:auto; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.6)}
     .vwrap iframe{width:100%; aspect-ratio:16/9; border:0; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.6)}
     .vclose{position:absolute; top:-44px; right:0}
 
@@ -110,12 +109,6 @@
     .end-title{margin:0 0 10px; font-size:clamp(28px,5vw,44px); color:var(--gold); font-weight:900}
     .end-text{font-weight:800; color:var(--ink); opacity:.95; margin-bottom:16px}
     .end-btn{font-size:20px; padding:16px 24px; border-radius:16px}
-
-    /* Inline preview in gifts */
-    .thumb-wrap{display:none; margin-top:8px}
-    .thumb-wrap.show{display:block}
-    .thumb-wrap img{max-width:280px; width:100%; height:auto; border-radius:12px; border:1px solid rgba(255,255,255,.12)}
-    .thumb-toggle{cursor:pointer; margin-left:8px; font-size:12px; color:var(--gold); text-decoration:underline}
   </style>
 </head>
 <body>
@@ -184,11 +177,11 @@
     </div>
   </div>
 
-  <!-- Fullscreen MP4 video (после супер-игры) -->
+  <!-- Fullscreen YouTube (после супер-игры) -->
   <div id="videoModal" class="vmodal" aria-hidden="true">
     <div class="vwrap">
       <button id="videoClose" class="btn vclose">Закрыть ✖</button>
-      <video id="finalVideo" src="dreamina.mp4" controls></video>
+      <iframe id="videoFrame" title="Видео после игры" allow="autoplay; encrypted-media" allowfullscreen></iframe>
     </div>
   </div>
 
@@ -226,14 +219,14 @@
   <!-- Bright finish notice -->
   <div id="endModal" class="end" aria-hidden="true">
     <div class="end-card">
-      <h3 class="end-title">🎁 Подарок от мамы и брата уже в пути!</h3>
-      <div class="end-text">Спасибо за игру! Остался последний штрих — финальное поздравление.</div>
-      <button id="endFinish" class="btn end-btn">Завершить игру</button>
+      <h3 class="end-title">🎁 Поздравляем с завершением игры!</h3>
+      <div class="end-text">Подарки уже упаковывают курьеры Алексей и Никита.</div>
+      <button id="endFinish" class="btn end-btn">Далее</button>
     </div>
   </div>
 
   <script>
-    // ===== Intro (audio + typewriter)
+    // ===== Intro (audio + typewriter) — оставил как было
     const introTextFixed = `Привет Настёна, Ваня и другие уважаемые гости. Ну вот и пришёл тот самый день, когда нужно сыграть в игру. Правила очень просты - налейте себе шампусика и получайте удовольствие родненькие вы мои`;
     const introAudio = new Audio('intro.mp3');
     const intro = document.getElementById('intro');
@@ -299,7 +292,7 @@
     window.addEventListener('resize', ()=> drawWheel(angle));
     drawWheel(angle);
 
-    // ==== spin(): одинаковая «сила» + случайная длительность 8–15 сек
+    // одинаковая «сила», длительность 8–15 сек
     function spin(){
       if(spinning) return;
       spinning = true;
@@ -336,7 +329,7 @@
       log(`🎯 Выпало: <b>${p}</b> очков`);
 
       if(superSpinPending){
-        // СУПЕР-ИГРА — новый текст
+        // СУПЕР-ИГРА — текст твой
         document.getElementById('qTitle').textContent = 'СУПЕР ИГРА';
         document.getElementById('qScore').textContent = '';
         document.getElementById('qText').innerHTML = 'Очки удваиваются!<br>Вопрос: «Предложение в осеннем лесу, от которого трудно отказаться»';
@@ -344,7 +337,7 @@
         superRoundActive = true;
         document.getElementById('rule').textContent = 'Отвечай на вопрос СУПЕР ИГРЫ!';
         document.getElementById('question').textContent = 'СУПЕР ИГРА — вопрос уже на экране.';
-        document.getElementById('length').textContent = 'Слово (или фраза)';
+        document.getElementById('length').textContent = 'Фраза';
         const input = document.getElementById('answer'); input.value=''; input.focus();
         document.getElementById('answerBox').classList.remove('correct','wrong');
         return;
@@ -370,7 +363,7 @@
       box.prepend(d);
     }
 
-    // ===== Questions (включая правку «подвал/падвал»)
+    // ===== Questions (есть правка ПОДВАЛ/ПАДВАЛ)
     const normalRounds = [
       { q: 'Чуть не сгорели мы в костре, вместо воды в нас коньячок, мы танцевали до утра, в сарае я улегся на бочок', a: ['КУПАЛА','КУПАЛО'] },
       { q: 'УуУуУу «Восьмиклассница». Где исполнялась эта композиция?', a: 'ЗЫБА' },
@@ -381,10 +374,10 @@
       { q: 'Где можно было искупаться, выйти «свежим», а потом вонять болотом три дня подряд?', a: ['КАМЕНКА','ПРИЛЕПЫ'] }
     ];
 
-    // ===== NEW super question
+    // ===== Super question — «Присоединяйся» с допустимыми оговорками
     const superQuestion = {
       q: 'Предложение в осеннем лесу, от которого трудно отказаться',
-      a: ['ПРИСОЕДИНЯЙСЯ','ПРИСОЕДЕНЯЙСЯ','ПРИСОЙДЕНЯЙСЯ'] // допущены оговорки пользователя
+      a: ['ПРИСОЕДИНЯЙСЯ','ПРИСОЕДЕНЯЙСЯ','ПРИСОЙДЕНЯЙСЯ']
     };
 
     let round = 0; let score = 0;
@@ -518,17 +511,16 @@
       draw();
     }
 
-    // ===== Final video (после супер-игры)
+    // ===== Final video (YouTube) после супер-игры
     function endGameWithVideo(){
       try{ spinSong.pause(); }catch(e){}
       const videoModal = document.getElementById('videoModal');
-      const finalVideo = document.getElementById('finalVideo');
-      if(videoModal){ videoModal.classList.add('show'); videoModal.setAttribute('aria-hidden','false'); }
-      if(finalVideo){
-        try{
-          finalVideo.currentTime = 0;
-          finalVideo.play();
-        }catch(e){}
+      const videoFrame = document.getElementById('videoFrame');
+      if(videoFrame){
+        videoFrame.src = 'https://www.youtube.com/embed/mjOQzPWdEMI?autoplay=1&rel=0&modestbranding=1';
+      }
+      if(videoModal){
+        videoModal.classList.add('show'); videoModal.setAttribute('aria-hidden','false');
       }
     }
 
@@ -539,7 +531,7 @@
 
     function openFinalCongratsVideo(){
       try{ spinSong.pause(); }catch(e){}
-      ytFrame.src = 'https://www.youtube.com/embed/V41i42fp4dU?autoplay=1&rel=0&modestbranding=1';
+      ytFrame.src = 'https://www.youtube.com/embed/rqiyrLzHGos?autoplay=1&rel=0&modestbranding=1';
       ytModal.classList.add('show'); ytModal.setAttribute('aria-hidden','false');
     }
     ytClose.addEventListener('click', ()=>{
@@ -547,11 +539,11 @@
       ytModal.classList.remove('show'); ytModal.setAttribute('aria-hidden','true');
     });
 
-    // ===== Gifts (НОВЫЙ список с превью-картинками)
+    // ===== Gifts (цены = 100% от бюджета)
     const giftsSource = [
-      { name:'Двухметровый мишка Тедди', tier:'4/4', img:'1.png' },
-      { name:'Отдых в баньке «Избушка» для чиловой компании', tier:'2/4', img:'2.png' },
-      { name:'Абонемент на массаж (4 посещения) — проверенный кайф', tier:'2/4', img:'3.jpg' },
+      { name:'Двухметровый мишка Тедди', tier:'4/4' },
+      { name:'Отдых в баньке «Избушка» для чиловой компании', tier:'2/4' },
+      { name:'Абонемент на массаж (4 посещения) — проверенный кайф', tier:'2/4' },
       { name:'Полет на дельтаплане на двоих', tier:'4/4', link:'https://surprise.by/catalog/parnyy_polet_na_deltalete/' },
       { name:'Рандомный денежный подарок (100–500 р) — для лудоманов', tier:'1/4' }
     ];
@@ -568,12 +560,8 @@
 
     let budget=0, selection={}, pricedGifts=[];
 
-    function roundTo100(x){ return Math.max(100, Math.round(x/100)*100); }
-    function randRange(min,max){ return Math.random()*(max-min)+min; }
-    function priceByTier(tier, total){
-      if(tier==='4/4') return roundTo100(randRange(total*0.90, total*1.00));
-      if(tier==='2/4') return roundTo100(randRange(total*0.40, total*0.48));
-      return roundTo100(randRange(total*0.20, total*0.25)); // 1/4
+    function priceByTierAlwaysMax(total){
+      return total; // 100% от бюджета
     }
 
     function openGifts(finalScore){
@@ -584,7 +572,7 @@
       document.getElementById('notifyStatus').textContent = '';
       finalIntro.textContent = `Итоговый счёт — ${finalScore} очков. Выбирай призы на эту сумму:`;
 
-      pricedGifts = giftsSource.map(g=> ({...g, price: priceByTier(g.tier, budget)}));
+      pricedGifts = giftsSource.map(g=> ({...g, price: priceByTierAlwaysMax(budget)}));
 
       giftListEl.innerHTML = '';
       selection = {};
@@ -600,17 +588,8 @@
         const text = document.createElement('div');
         const name = document.createElement('div');
 
-        let extras = '';
-        if (g.link){
-          extras = ` — <a href="${g.link}" target="_blank" rel="noopener">ссылка</a>`;
-        } else if (g.img){
-          extras = ` <span class="thumb-toggle" data-idx="${idx}">показать фото</span>
-                     <div class="thumb-wrap" id="thumb-${idx}">
-                       <img src="${g.img}" alt="${g.name}">
-                     </div>`;
-        }
-
-        name.innerHTML = `${g.name} — <b>${g.price}</b> очков${extras}`;
+        const more = g.link ? ` — <a href="${g.link}" target="_blank" rel="noopener">ссылка</a>` : '';
+        name.innerHTML = `${g.name} — <b>${g.price}</b> очков${more}`;
         text.appendChild(name);
 
         row.appendChild(label);
@@ -618,53 +597,43 @@
         giftListEl.appendChild(row);
       });
 
-      // навесим один делегирующий обработчик на «показать фото»
-      giftListEl.addEventListener('click', onThumbToggle);
+      giftListEl.addEventListener('change', onSelectChange);
 
       btnConfirm.onclick = confirmGifts;
       btnClear.onclick = clearSelection;
       btnClose.onclick = ()=>closeGifts();
 
       finalModal.classList.add('show'); finalModal.setAttribute('aria-hidden','false');
-    }
-
-    function onThumbToggle(e){
-      const t = e.target;
-      if(!t.classList.contains('thumb-toggle')) return;
-      const idx = t.getAttribute('data-idx');
-      const wrap = document.getElementById(`thumb-${idx}`);
-      if(!wrap) return;
-      wrap.classList.toggle('show');
-      t.textContent = wrap.classList.contains('show') ? 'скрыть фото' : 'показать фото';
+      recompute(); // сразу актуализировать состояние кнопки
     }
 
     function closeGifts(){
       finalModal.classList.remove('show');
       finalModal.setAttribute('aria-hidden','true');
-      // очистим обработчик превью (на всякий)
-      giftListEl.removeEventListener('click', onThumbToggle);
+      giftListEl.removeEventListener('change', onSelectChange);
     }
 
-    function onSelectChange(e){
-      const idx = parseInt(e.target.dataset.idx,10);
-      selection[idx] = e.target.checked;
+    function onSelectChange(){
       recompute();
     }
 
     function recompute(){
       let spent = 0;
-      // собрать чекбоксы напрямую (после рендера)
-      selection = {};
-      giftListEl.querySelectorAll('input[type="checkbox"]').forEach((cb,i)=>{
-        if(cb.checked) selection[i]=true;
+      const checked = giftListEl.querySelectorAll('input[type="checkbox"]:checked');
+      // цены = весь бюджет, значит можно выбрать только один
+      checked.forEach(cb=>{
+        const idx = parseInt(cb.dataset.idx,10);
+        spent += pricedGifts[idx].price;
       });
 
-      Object.entries(selection).forEach(([k,v])=>{
-        if(!v) return;
-        spent += pricedGifts[parseInt(k,10)].price;
-      });
+      // авто-ограничение: если выбрано больше 1 — оставляем последний чек
+      if (checked.length > 1){
+        // снять все, оставить последний активный
+        checked.forEach((cb,i)=>{ if(i < checked.length-1) cb.checked = false; });
+        spent = pricedGifts[parseInt(checked[checked.length-1].dataset.idx,10)].price;
+      }
 
-      spentEl.textContent = spent.toString();
+      spentEl.textContent = String(spent);
       let warn = '';
       if(spent > budget) warn += 'Перебор бюджета. ';
       finalWarn.textContent = warn.trim();
@@ -672,14 +641,11 @@
     }
 
     function clearSelection(){
-      selection = {};
-      document.querySelectorAll('#giftList input[type="checkbox"]').forEach(cb=> cb.checked=false);
+      giftListEl.querySelectorAll('input[type="checkbox"]').forEach(cb=> cb.checked=false);
       recompute();
     }
 
-    giftListEl.addEventListener('change', onSelectChange);
-
-    // === Netlify Forms submission (hidden form below)
+    // === Netlify Forms submission + финальный яркий экран
     function confirmGifts(){
       const chosen = [];
       giftListEl.querySelectorAll('input[type="checkbox"]').forEach((cb,i)=>{
@@ -705,7 +671,6 @@
       fetch("/", { method: "POST", body: data })
         .then(()=>{
           ns.textContent = '✅ Выбор отправлен (Netlify Forms).';
-          alert(`Выбрано:\n${names}\n\nСумма: ${spent} из ${budget}\n\nСпасибо!`);
           closeGifts();
           showFinishNotice();
         })
@@ -726,62 +691,27 @@
       endModal.classList.remove('show'); endModal.setAttribute('aria-hidden','true');
       openFinalCongratsVideo();
     });
-  </script>
 
-  <!-- ==== НАДЁЖНЫЙ БЛОК: открытие подарков после закрытия/конца видео ==== -->
-  <script>
-  (function(){
-    const videoModal = document.getElementById('videoModal');
-    const finalVideo = document.getElementById('finalVideo');
-    const videoClose = document.getElementById('videoClose');
-
-    function openGiftsAfterVideo(){
-      try { finalVideo && finalVideo.pause(); } catch(e){}
-      if (videoModal){
-        videoModal.classList.remove('show');
-        videoModal.setAttribute('aria-hidden','true');
-      }
-      if (typeof openGifts === 'function') {
-        openGifts(typeof score !== 'undefined' ? score : 0);
-      } else {
-        const fm = document.getElementById('finalModal');
-        if (fm){
-          fm.classList.add('show');
-          fm.setAttribute('aria-hidden','false');
+    // ===== Связка модала видео после супер-игры с открытием подарков
+    (function(){
+      const videoModal = document.getElementById('videoModal');
+      const videoClose = document.getElementById('videoClose');
+      function openGiftsAfterVideo(){
+        if (videoModal){
+          const videoFrame = document.getElementById('videoFrame');
+          if (videoFrame) videoFrame.src = ''; // остановить
+          videoModal.classList.remove('show');
+          videoModal.setAttribute('aria-hidden','true');
         }
+        openGifts(score);
       }
-    }
-
-    if (videoClose){
-      videoClose.onclick = openGiftsAfterVideo;
-    }
-    if (finalVideo){
-      finalVideo.onended = openGiftsAfterVideo;
-    }
-    if (videoModal){
-      videoModal.addEventListener('click', (e)=>{
-        if (e.target === videoModal) openGiftsAfterVideo();
-      });
-    }
-
-    // Переопределяем вызов открытия видео
-    window.endGameWithVideo = function(){
-      try { spinSong && spinSong.pause(); } catch(e){}
+      if (videoClose) videoClose.onclick = openGiftsAfterVideo;
       if (videoModal){
-        videoModal.classList.add('show');
-        videoModal.setAttribute('aria-hidden','false');
+        videoModal.addEventListener('click', (e)=>{
+          if (e.target === videoModal) openGiftsAfterVideo();
+        });
       }
-      if (finalVideo){
-        try {
-          finalVideo.currentTime = 0;
-          const p = finalVideo.play();
-          if (p && typeof p.catch === 'function'){
-            p.catch(()=>{ /* если заблокирован автоплей */ });
-          }
-        } catch(e){}
-      }
-    };
-  })();
+    })();
   </script>
 
   <!-- Netlify capture form (hidden, must be in static HTML) -->
@@ -796,3 +726,4 @@
   </form>
 </body>
 </html>
+
