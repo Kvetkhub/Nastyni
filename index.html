@@ -14,13 +14,14 @@
     html,body{height:100%}
     body{
       margin:0; color:var(--ink); font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;
-      /* фон без плитки до закрытия интро */
+      /* до закрытия интро — без плитки */
       background:#06122b;
     }
-    /* Плиточный фон включаем ТОЛЬКО после закрытия интро */
+    /* фон-плитка после закрытия интро */
     body.wheel-mode{
       background:url('unnamed.jpg') repeat fixed center/220px #06122b;
     }
+
     .veil{min-height:100%; backdrop-filter: blur(1px); background:linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.75));}
     .wrap{max-width:1180px; margin:0 auto; padding:24px}
 
@@ -36,8 +37,6 @@
     .btn{appearance:none; border:none; cursor:pointer; font-weight:900; letter-spacing:.3px; color:#1a1400; background:linear-gradient(180deg, var(--gold), var(--gold2)); border-radius:14px; padding:10px 14px; box-shadow:0 4px 0 var(--gold3), 0 10px 26px rgba(0,0,0,.3)}
     .btn:active{transform:translateY(1px)}
     .btn-ghost{background:linear-gradient(180deg,#142458,#0e1a44); color:var(--ink); border:1px solid rgba(255,255,255,.12)}
-    .btn-tab{min-width:44px; text-align:center; padding:8px 12px; border-radius:999px}
-    .btn-tab[aria-pressed="true"]{box-shadow:0 0 0 2px rgba(255,255,255,.15) inset}
 
     .wheel-wrap{position:relative; display:grid; place-items:center; padding:26px; border-radius:24px; background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.1)}
     #wheel{width:100%; max-width:740px; aspect-ratio:1; background:#06112a; border-radius:50%; box-shadow:inset 0 0 50px rgba(0,0,0,.7)}
@@ -79,7 +78,7 @@
     .bigScore{font-weight:900; font-size:clamp(42px, 9vw, 120px); line-height:1; color:var(--gold);
       text-shadow:0 2px 0 #000,0 10px 26px rgba(0,0,0,.35)}
 
-    .points{font-weight:900; color:var(--gold); text-shadow:0 0 12px rgba(255,220,115,.9)}
+    .points{font-weight:900; color:var(--gold); text-shadow:0 0 12px rgba(255,255,115,.9)}
     canvas.confetti{position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:2000}
 
     /* Final gifts */
@@ -89,30 +88,30 @@
       border:1px solid rgba(255,255,255,.12); border-radius:20px; box-shadow:0 28px 90px rgba(0,0,0,.55); padding:18px}
     .final-title{margin:0; color:var(--gold); font-weight:900}
     .gift-grid{display:grid; gap:10px; margin-top:14px}
-    .gift-row{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:center; background:#0b1636; border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px}
+    .gift-row{display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; background:#0b1636; border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px}
     .gift-row a{color:var(--gold); text-decoration:underline; cursor:pointer}
     .final-bar{display:flex; gap:10px; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap}
     .pill{background:#0e1a44; border:1px solid rgba(255,255,255,.15); border-radius:999px; padding:8px 12px; font-weight:800}
     .warn{color:#ff7a7a}
 
-    /* Gift photos (slide in/out) */
-    .gphotos{margin-top:10px}
-    .gphotos-tabs{display:flex; gap:8px; flex-wrap:wrap}
-    .gphotos-panels{margin-top:8px}
-    .gpanel{
+    /* Встраиваемая панель фото под подарком */
+    .gphoto-panel{
+      grid-column: 1 / -1;
       overflow:hidden; max-height:0; opacity:.0;
       transition:max-height .35s ease, opacity .35s ease, transform .35s ease;
       transform:translateY(-4px);
       border:1px solid rgba(255,255,255,.08);
-      border-radius:14px;
+      border-radius:12px;
       background:#0b1636;
+      padding:0 0;
     }
-    .gpanel.show{
-      max-height:70vh; opacity:1; transform:translateY(0);
+    .gphoto-panel.show{
+      max-height:70vh; opacity:1; transform:translateY(0); padding:8px;
     }
-    .gpanel img{display:block; width:100%; height:auto; border-radius:12px}
-    .gpanel figcaption{padding:8px 12px; font-weight:800; color:var(--muted)}
-
+    .gphoto-panel img{display:block; width:100%; height:auto; border-radius:8px}
+    .gphoto-link{white-space:nowrap; font-weight:800}
+    .gphoto-link[aria-expanded="true"]{text-decoration:none; border-bottom:1px dashed var(--gold)}
+    
     /* Fullscreen video (YouTube both stages) */
     .vmodal{position:fixed; inset:0; background:rgba(0,0,0,.96); display:none; place-items:center; z-index:3000}
     .vmodal.show{display:grid}
@@ -225,29 +224,6 @@
       <p id="finalIntro" class="sub"></p>
       <div class="pill">Бюджет: <b id="budget"></b> очков • Выбрано: <b id="spent">0</b></div>
 
-      <!-- Выдвижные фото 1/2/3 -->
-      <div class="gphotos">
-        <div class="gphotos-tabs">
-          <button class="btn btn-ghost btn-tab" data-photo="1" aria-pressed="false">1</button>
-          <button class="btn btn-ghost btn-tab" data-photo="2" aria-pressed="false">2</button>
-          <button class="btn btn-ghost btn-tab" data-photo="3" aria-pressed="false">3</button>
-        </div>
-        <div class="gphotos-panels">
-          <figure id="gpanel-1" class="gpanel" aria-hidden="true">
-            <img src="1.jpg" alt="Фото 1"/>
-            <figcaption>Фото 1</figcaption>
-          </figure>
-          <figure id="gpanel-2" class="gpanel" aria-hidden="true">
-            <img src="2.jpg" alt="Фото 2"/>
-            <figcaption>Фото 2</figcaption>
-          </figure>
-          <figure id="gpanel-3" class="gpanel" aria-hidden="true">
-            <img src="3.jpg" alt="Фото 3"/>
-            <figcaption>Фото 3</figcaption>
-          </figure>
-        </div>
-      </div>
-
       <div id="giftList" class="gift-grid"></div>
 
       <div class="final-bar">
@@ -274,7 +250,7 @@
   </div>
 
   <script>
-    // ===== Intro (audio + typewriter) — как в рабочей версии
+    // ===== Intro (audio + typewriter)
     const introTextFixed = `Привет Настёна, Ваня и другие уважаемые гости. Ну вот и пришёл тот самый день, когда нужно сыграть в игру. Правила очень просты - налейте себе шампусика и получайте удовольствие родненькие вы мои`;
     const introAudio = new Audio('intro.mp3');
     const intro = document.getElementById('intro');
@@ -295,8 +271,7 @@
     });
     introClose.addEventListener('click', ()=>{
       intro.classList.add('hide'); try{ introAudio.pause(); }catch(e){}
-      // включаем плиточный фон после приветствия
-      document.body.classList.add('wheel-mode');
+      document.body.classList.add('wheel-mode'); // плиточный фон
     });
 
     // ===== Sounds
@@ -306,7 +281,6 @@
     const winSfx2  = new Audio('pole_word_1996.mp3');  // обычные раунды (верный)
     const hintSfx  = new Audio('spin_hint.mp3');       // подсказка после отгаданного слова
 
-    // Таймер подсказки (после верного слова)
     let hintTimeoutId = null;
     function scheduleHintAfterWord(delay=1000){
       clearHint();
@@ -353,12 +327,10 @@
     window.addEventListener('resize', ()=> drawWheel(angle));
     drawWheel(angle);
 
-    // одинаковая «сила», длительность 8–15 сек
     function spin(){
       if(spinning) return;
       spinning = true;
       try{ spinSong.volume = 1.0; if (spinSong.paused) spinSong.play(); }catch(e){}
-
       const DURATION = Math.floor(8000 + Math.random()*7000); // 8–15 сек
       const TURNS    = 7;                                     // фиксированная «сила»
 
@@ -390,7 +362,6 @@
       log(`🎯 Выпало: <b>${p}</b> очков`);
 
       if(superSpinPending){
-        // СУПЕР-ИГРА — «Присоединяйся»
         document.getElementById('qTitle').textContent = 'СУПЕР ИГРА';
         document.getElementById('qScore').textContent = '';
         document.getElementById('qText').innerHTML = 'Очки удваиваются!<br>Вопрос: «Предложение в осеннем лесу, от которого трудно отказаться»';
@@ -401,7 +372,7 @@
         document.getElementById('length').textContent = 'Фраза';
         const input = document.getElementById('answer'); input.value=''; input.focus();
         document.getElementById('answerBox').classList.remove('correct','wrong');
-        clearHint(); // никакой подсказки рядом
+        clearHint();
         return;
       }
 
@@ -481,8 +452,8 @@
           score = score * 2;
           document.getElementById('score').textContent = score;
           launchConfetti();
-          try{ winSfx1.currentTime=0; winSfx1.play(); }catch(e){} // супер-игра — только zrejdbxx.mp3
-          clearHint(); // подсказка не должна играть
+          try{ winSfx1.currentTime=0; winSfx1.play(); }catch(e){}
+          clearHint();
           superRoundActive = false;
           superSpinPending = false;
           setTimeout(()=> endGameWithVideo(), 3000);
@@ -502,9 +473,7 @@
         if(!isNaN(currentSpinPoints)){ score += currentSpinPoints; document.getElementById('score').textContent = score; }
         log('✅ Совершенно верно!');
         launchConfetti();
-        // верный ответ (обычные раунды) — только pole_word_1996.mp3
         try{ winSfx2.currentTime=0; winSfx2.play(); }catch(e){}
-        // через 1 секунду — подсказка spin_hint.mp3
         scheduleHintAfterWord(1000);
 
         round++;
@@ -524,7 +493,7 @@
         box.classList.remove('correct'); box.classList.add('wrong');
         log('❌ Неверно, попробуй ещё раз.');
         try{ wrongSfx.currentTime=0; wrongSfx.play(); }catch(e){}
-        clearHint(); // при неверном ответе — не планируем подсказку
+        clearHint();
       }
     }
     document.getElementById('submit').addEventListener('click', checkAnswer);
@@ -581,35 +550,6 @@
       draw();
     }
 
-    // ===== Gift photos: toggle logic
-    function setupGiftPhotos(){
-      const tabs = document.querySelectorAll('.gphotos-tabs [data-photo]');
-      const panels = {
-        1: document.getElementById('gpanel-1'),
-        2: document.getElementById('gpanel-2'),
-        3: document.getElementById('gpanel-3'),
-      };
-      let open = null;
-      tabs.forEach(btn=>{
-        btn.onclick = ()=>{
-          const id = btn.getAttribute('data-photo');
-          const panel = panels[id];
-          const isOpen = open === id;
-          // close all
-          Object.values(panels).forEach(p=>{ p.classList.remove('show'); p.setAttribute('aria-hidden','true'); });
-          tabs.forEach(b=> b.setAttribute('aria-pressed','false'));
-          if(!isOpen){
-            panel.classList.add('show');
-            panel.setAttribute('aria-hidden','false');
-            btn.setAttribute('aria-pressed','true');
-            open = id;
-          } else {
-            open = null;
-          }
-        };
-      });
-    }
-
     // ===== Final video (YouTube) после супер-игры
     function endGameWithVideo(){
       try{ spinSong.pause(); }catch(e){}
@@ -623,14 +563,12 @@
       }
     }
 
-    // ===== YouTube final (после подарков) — ЗАМЕНЕНО НА ТВОЁ ВИДЕО
+    // ===== YouTube final (после подарков) — твоё видео
     const ytModal = document.getElementById('ytModal');
     const ytFrame = document.getElementById('ytFrame');
     const ytClose = document.getElementById('ytClose');
-
     function openFinalCongratsVideo(){
       try{ spinSong.pause(); }catch(e){}
-      // новое видео из твоей ссылки: https://youtu.be/eoyIydTtX10
       ytFrame.src = 'https://www.youtube.com/embed/eoyIydTtX10?autoplay=1&rel=0&modestbranding=1';
       ytModal.classList.add('show'); ytModal.setAttribute('aria-hidden','false');
     }
@@ -639,11 +577,11 @@
       ytModal.classList.remove('show'); ytModal.setAttribute('aria-hidden','true');
     });
 
-    // ===== Gifts (цены = 100% бюджета, список обновлён)
+    // ===== Gifts
     const giftsSource = [
-      { name:'Двухметровый мишка Тедди', tier:'4/4' },
-      { name:'Отдых в баньке «Избушка» для чиловой компании', tier:'2/4' },
-      { name:'Абонемент на массаж (4 посещения) с проверенным кайфовым мастером (девушка)', tier:'2/4' },
+      { name:'Двухметровый мишка Тедди', tier:'4/4', photoId: 1 },
+      { name:'Отдых в баньке «Избушка» для чиловой компании', tier:'2/4', photoId: 2 },
+      { name:'Абонемент на массаж (4 посещения) с проверенным кайфовым мастером (девушка)', tier:'2/4', photoId: 3 },
       { name:'Парный полет на дельтаплане', tier:'4/4', link:'https://surprise.by/catalog/parnyy_polet_na_deltalete/' }
     ];
 
@@ -659,8 +597,13 @@
 
     let budget=0, selection={}, pricedGifts=[];
 
-    function priceByTierAlwaysMax(total){
-      return total; // 100% от бюджета
+    function priceByTierAlwaysMax(total){ return total; }
+
+    function photoPathById(id){
+      if(id===1) return '1.png';
+      if(id===2) return '2.png';
+      if(id===3) return '3.jpg';
+      return null;
     }
 
     function openGifts(finalScore){
@@ -675,59 +618,118 @@
 
       giftListEl.innerHTML = '';
       selection = {};
+
       pricedGifts.forEach((g,idx)=>{
+        // Строка подарка
         const row = document.createElement('div');
         row.className = 'gift-row';
 
+        // чекбокс
         const label = document.createElement('label');
         const cb = document.createElement('input');
         cb.type='checkbox'; cb.dataset.idx = idx;
         label.appendChild(cb);
 
+        // текст подарка
         const text = document.createElement('div');
         const name = document.createElement('div');
-
         const more = g.link ? ` — <a href="${g.link}" target="_blank" rel="noopener">ссылка</a>` : '';
         name.innerHTML = `${g.name} — <b>${g.price}</b> очков${more}`;
         text.appendChild(name);
 
+        // ссылка "фото" (если есть)
+        const photoCell = document.createElement('div');
+        if (g.photoId){
+          const a = document.createElement('a');
+          a.href = 'javascript:void(0)';
+          a.className = 'gphoto-link';
+          a.textContent = 'фото';
+          a.setAttribute('aria-expanded','false');
+          a.dataset.photoId = String(g.photoId);
+          photoCell.appendChild(a);
+        }
+
+        // добавляем основные три колонки
         row.appendChild(label);
         row.appendChild(text);
+        row.appendChild(photoCell);
+
+        // панель фото под строкой (на всю ширину)
+        let panel = null;
+        if (g.photoId){
+          panel = document.createElement('div');
+          panel.className = 'gphoto-panel';
+          panel.setAttribute('aria-hidden','true');
+          const img = document.createElement('img');
+          img.alt = `Фото подарка: ${g.name}`;
+          img.src = photoPathById(g.photoId) || '';
+          panel.appendChild(img);
+        }
+
         giftListEl.appendChild(row);
+        if(panel) giftListEl.appendChild(panel);
       });
 
+      // Делегирование: клики по "фото"
+      giftListEl.addEventListener('click', onGiftListClick);
       giftListEl.addEventListener('change', onSelectChange);
 
       btnConfirm.onclick = confirmGifts;
       btnClear.onclick = clearSelection;
       btnClose.onclick = ()=>closeGifts();
 
-      // подготовим логику фоток при открытии модала подарков
-      setupGiftPhotos();
-
       finalModal.classList.add('show'); finalModal.setAttribute('aria-hidden','false');
-      recompute(); // сразу актуализировать состояние кнопки
+      recompute();
+    }
+
+    function onGiftListClick(e){
+      const link = e.target.closest('.gphoto-link');
+      if(!link) return;
+      const row = link.closest('.gift-row');
+      if(!row) return;
+      const next = row.nextElementSibling;
+      if(!next || !next.classList.contains('gphoto-panel')) return;
+
+      const open = next.classList.contains('show');
+      // сворачиваем, если открыто
+      if(open){
+        next.classList.remove('show');
+        next.setAttribute('aria-hidden','true');
+        link.setAttribute('aria-expanded','false');
+        return;
+      }
+      // Перед открытием сначала закрыть другие панели (опционально)
+      giftListEl.querySelectorAll('.gphoto-panel.show').forEach(p=>{
+        p.classList.remove('show'); p.setAttribute('aria-hidden','true');
+      });
+      giftListEl.querySelectorAll('.gphoto-link[aria-expanded="true"]').forEach(a=>{
+        a.setAttribute('aria-expanded','false');
+      });
+
+      // открыть текущую
+      next.classList.add('show');
+      next.setAttribute('aria-hidden','false');
+      link.setAttribute('aria-expanded','true');
     }
 
     function closeGifts(){
+      giftListEl.removeEventListener('click', onGiftListClick);
+      giftListEl.removeEventListener('change', onSelectChange);
       finalModal.classList.remove('show');
       finalModal.setAttribute('aria-hidden','true');
-      giftListEl.removeEventListener('change', onSelectChange);
     }
 
-    function onSelectChange(){
-      recompute();
-    }
+    function onSelectChange(){ recompute(); }
 
     function recompute(){
       let spent = 0;
       const checked = giftListEl.querySelectorAll('input[type="checkbox"]:checked');
-      // цены = весь бюджет, значит можно выбрать только один
+
+      // Можно выбрать только один (все цены = весь бюджет)
       checked.forEach(cb=>{
         const idx = parseInt(cb.dataset.idx,10);
         spent += pricedGifts[idx].price;
       });
-
       if (checked.length > 1){
         checked.forEach((cb,i)=>{ if(i < checked.length-1) cb.checked = false; });
         const last = giftListEl.querySelector('input[type="checkbox"]:checked');
@@ -827,6 +829,7 @@
   </form>
 </body>
 </html>
+
 
 </body>
 </html>
